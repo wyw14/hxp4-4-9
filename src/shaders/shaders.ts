@@ -21,6 +21,9 @@ uniform float u_distortionAmount;
 uniform float u_vhsTint;
 uniform vec3 u_signalColor;
 uniform float u_rainIntensity;
+uniform float u_scanlineIntensity;
+uniform float u_vignetteIntensity;
+uniform float u_glitchIntensity;
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -61,12 +64,13 @@ void main() {
     waveOffset *= u_distortionAmount;
     distortedUV.x += waveOffset;
     
-    float glitchThreshold = u_distortionAmount * 0.3;
+    float glitchThreshold = u_glitchIntensity * 0.3;
     if (hash(vec2(floor(uv.y * 480.0), u_time * 10.0)) > (1.0 - glitchThreshold)) {
-        distortedUV.x += (hash(vec2(floor(uv.y * 480.0), u_time * 20.0)) - 0.5) * 0.08;
+        distortedUV.x += (hash(vec2(floor(uv.y * 480.0), u_time * 20.0)) - 0.5) * 0.08 * u_glitchIntensity;
     }
     
-    float scanline = sin(distortedUV.y * 480.0 * 3.14159) * 0.08 + 0.92;
+    float scanlineBase = sin(distortedUV.y * 480.0 * 3.14159) * 0.08;
+    float scanline = 1.0 - scanlineBase * u_scanlineIntensity;
     
     float rainEffect = 0.0;
     if (u_rainIntensity > 0.0) {
@@ -81,7 +85,7 @@ void main() {
     
     vec3 vignetteColor = vec3(0.0);
     float dist = distance(uv, vec2(0.5, 0.5));
-    float vignette = smoothstep(0.55, 0.9, dist);
+    float vignette = smoothstep(0.55, 0.9, dist) * u_vignetteIntensity;
     
     vec3 finalColor = mix(signalColorMix, vignetteColor, vignette * 0.85);
     finalColor *= scanline;
