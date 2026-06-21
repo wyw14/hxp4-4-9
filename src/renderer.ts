@@ -7,6 +7,9 @@ export interface RendererUniforms {
   vhsTint: number;
   signalColor: [number, number, number];
   rainIntensity: number;
+  scanlineIntensity: number;
+  vignetteIntensity: number;
+  glitchIntensity: number;
   flash: boolean;
 }
 
@@ -23,6 +26,9 @@ export class CRTRenderer {
     u_vhsTint: WebGLUniformLocation | null;
     u_signalColor: WebGLUniformLocation | null;
     u_rainIntensity: WebGLUniformLocation | null;
+    u_scanlineIntensity: WebGLUniformLocation | null;
+    u_vignetteIntensity: WebGLUniformLocation | null;
+    u_glitchIntensity: WebGLUniformLocation | null;
   };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -54,7 +60,10 @@ export class CRTRenderer {
       u_distortionAmount: gl.getUniformLocation(this.program, 'u_distortionAmount'),
       u_vhsTint: gl.getUniformLocation(this.program, 'u_vhsTint'),
       u_signalColor: gl.getUniformLocation(this.program, 'u_signalColor'),
-      u_rainIntensity: gl.getUniformLocation(this.program, 'u_rainIntensity')
+      u_rainIntensity: gl.getUniformLocation(this.program, 'u_rainIntensity'),
+      u_scanlineIntensity: gl.getUniformLocation(this.program, 'u_scanlineIntensity'),
+      u_vignetteIntensity: gl.getUniformLocation(this.program, 'u_vignetteIntensity'),
+      u_glitchIntensity: gl.getUniformLocation(this.program, 'u_glitchIntensity')
     };
 
     this.resize();
@@ -150,6 +159,9 @@ export class CRTRenderer {
     gl.uniform1f(this.uniforms.u_vhsTint, params.vhsTint);
     gl.uniform3fv(this.uniforms.u_signalColor, params.signalColor);
     gl.uniform1f(this.uniforms.u_rainIntensity, params.rainIntensity);
+    gl.uniform1f(this.uniforms.u_scanlineIntensity, params.scanlineIntensity);
+    gl.uniform1f(this.uniforms.u_vignetteIntensity, params.vignetteIntensity);
+    gl.uniform1f(this.uniforms.u_glitchIntensity, params.glitchIntensity);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 

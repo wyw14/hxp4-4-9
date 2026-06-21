@@ -12,7 +12,6 @@
       <div class="tv-screen-container">
         <canvas id="glCanvas"></canvas>
         <div class="screen-glare"></div>
-        <div class="scanlines"></div>
         <div id="signalOverlay" class="signal-overlay">
           <div class="signal-name"></div>
           <div class="signal-description"></div>
@@ -70,6 +69,58 @@
           <div>Drag knobs to tune • Scroll to fine-tune</div>
           <div id="foundCount">Signals found: 0 / 4</div>
         </div>
+      </div>
+    </div>
+
+    <div class="quality-panel">
+      <div class="quality-panel-title">QUALITY CONTROL</div>
+      
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-label">SCANLINES</span>
+          <span class="slider-value" id="scanlineValue">1.00</span>
+        </div>
+        <input type="range" class="quality-slider" id="scanlineSlider" min="0" max="2" step="0.01" value="1">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-label">VIGNETTE</span>
+          <span class="slider-value" id="vignetteValue">1.00</span>
+        </div>
+        <input type="range" class="quality-slider" id="vignetteSlider" min="0" max="2" step="0.01" value="1">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-label">GLITCH BARS</span>
+          <span class="slider-value" id="glitchValue">1.00</span>
+        </div>
+        <input type="range" class="quality-slider" id="glitchSlider" min="0" max="2" step="0.01" value="1">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-label">RAIN</span>
+          <span class="slider-value" id="rainValue">1.00</span>
+        </div>
+        <input type="range" class="quality-slider" id="rainSlider" min="0" max="2" step="0.01" value="1">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-label">VHS TINT</span>
+          <span class="slider-value" id="vhsValue">1.00</span>
+        </div>
+        <input type="range" class="quality-slider" id="vhsSlider" min="0" max="2" step="0.01" value="1">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-label">STATIC NOISE</span>
+          <span class="slider-value" id="staticValue">1.00</span>
+        </div>
+        <input type="range" class="quality-slider" id="staticSlider" min="0" max="2" step="0.01" value="1">
       </div>
     </div>
   </div>

@@ -49,3 +49,14 @@ export interface KnobState {
   startY: number;
   startValue: number;
 }
+
+export interface QualitySettings {
+  scanlineIntensity: number;
+  vignetteIntensity: number;
+  glitchIntensity: number;
+  rainIntensity: number;
+  vhsTint: number;
+  staticAmount: number;
+}
+
+export type QualityParam = keyof QualitySettings;

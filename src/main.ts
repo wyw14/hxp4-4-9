@@ -8,7 +8,7 @@ import {
   lerp,
   type SignalMatch
 } from './signal';
-import type { Signal, SignalsData, TunerState, WeatherOffset } from './types';
+import type { Signal, SignalsData, TunerState, WeatherOffset, QualitySettings } from './types';
 
 class Game {
   private renderer: CRTRenderer | null = null;
@@ -27,6 +27,15 @@ class Game {
   private smoothedVhsTint: number = 0;
   private smoothedSignalColor: [number, number, number] = [0.08, 0.08, 0.1];
 
+  private qualitySettings: QualitySettings = {
+    scanlineIntensity: 1.0,
+    vignetteIntensity: 1.0,
+    glitchIntensity: 1.0,
+    rainIntensity: 1.0,
+    vhsTint: 1.0,
+    staticAmount: 1.0
+  };
+
   private foundSignals: Set<string> = new Set();
   private signalOverlayActive: boolean = false;
   private binaryStream: string = '';
@@ -40,6 +49,18 @@ class Game {
     binaryStream: HTMLElement;
     foundCount: HTMLElement;
     audioToggle: HTMLButtonElement;
+    scanlineSlider: HTMLInputElement;
+    scanlineValue: HTMLElement;
+    vignetteSlider: HTMLInputElement;
+    vignetteValue: HTMLElement;
+    glitchSlider: HTMLInputElement;
+    glitchValue: HTMLElement;
+    rainSlider: HTMLInputElement;
+    rainValue: HTMLElement;
+    vhsSlider: HTMLInputElement;
+    vhsValue: HTMLElement;
+    staticSlider: HTMLInputElement;
+    staticValue: HTMLElement;
   };
 
   constructor() {
@@ -61,7 +82,19 @@ class Game {
       signalDescription: get('signalOverlay').querySelector('.signal-description') as HTMLElement,
       binaryStream: get('signalOverlay').querySelector('.binary-stream') as HTMLElement,
       foundCount: get('foundCount'),
-      audioToggle: get('audioToggle') as HTMLButtonElement
+      audioToggle: get('audioToggle') as HTMLButtonElement,
+      scanlineSlider: get('scanlineSlider') as HTMLInputElement,
+      scanlineValue: get('scanlineValue'),
+      vignetteSlider: get('vignetteSlider') as HTMLInputElement,
+      vignetteValue: get('vignetteValue'),
+      glitchSlider: get('glitchSlider') as HTMLInputElement,
+      glitchValue: get('glitchValue'),
+      rainSlider: get('rainSlider') as HTMLInputElement,
+      rainValue: get('rainValue'),
+      vhsSlider: get('vhsSlider') as HTMLInputElement,
+      vhsValue: get('vhsValue'),
+      staticSlider: get('staticSlider') as HTMLInputElement,
+      staticValue: get('staticValue')
     };
   }
 
@@ -119,6 +152,8 @@ class Game {
       this.elements.audioToggle.classList.toggle('active', enabled);
     });
 
+    this.setupQualityControls();
+
     window.addEventListener('resize', () => {
       this.renderer?.resize();
     });
@@ -126,6 +161,29 @@ class Game {
     void this.knobController;
 
     this.animate();
+  }
+
+  private setupQualityControls(): void {
+    const bindSlider = (
+      slider: HTMLInputElement,
+      valueEl: HTMLElement,
+      param: keyof QualitySettings
+    ) => {
+      const update = () => {
+        const value = parseFloat(slider.value);
+        this.qualitySettings[param] = value;
+        valueEl.textContent = value.toFixed(2);
+      };
+      slider.addEventListener('input', update);
+      update();
+    };
+
+    bindSlider(this.elements.scanlineSlider, this.elements.scanlineValue, 'scanlineIntensity');
+    bindSlider(this.elements.vignetteSlider, this.elements.vignetteValue, 'vignetteIntensity');
+    bindSlider(this.elements.glitchSlider, this.elements.glitchValue, 'glitchIntensity');
+    bindSlider(this.elements.rainSlider, this.elements.rainValue, 'rainIntensity');
+    bindSlider(this.elements.vhsSlider, this.elements.vhsValue, 'vhsTint');
+    bindSlider(this.elements.staticSlider, this.elements.staticValue, 'staticAmount');
   }
 
   private async loadSignals(): Promise<SignalsData> {
@@ -202,13 +260,17 @@ class Game {
       this.updateSmoothing();
 
       if (this.renderer) {
+        const q = this.qualitySettings;
         this.renderer.render({
           signalStrength: this.smoothedStrength,
-          staticAmount: this.smoothedStatic,
+          staticAmount: this.smoothedStatic * q.staticAmount,
           distortionAmount: this.smoothedDistortion,
-          vhsTint: this.smoothedVhsTint,
+          vhsTint: this.smoothedVhsTint * q.vhsTint,
           signalColor: this.smoothedSignalColor,
-          rainIntensity: weatherResult.rainIntensity,
+          rainIntensity: weatherResult.rainIntensity * q.rainIntensity,
+          scanlineIntensity: q.scanlineIntensity,
+          vignetteIntensity: q.vignetteIntensity,
+          glitchIntensity: this.smoothedDistortion * q.glitchIntensity,
           flash: weatherResult.flash
         });
       }
